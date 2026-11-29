@@ -1,0 +1,242 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "ZCIRA-2026-11-13",
+  "status": "PRODUCT_LEVEL_FREE_LIMITS_VERIFIED_ACCOUNT_LEVEL_BILLING_UNKNOWN_NOT_ACTIVATED",
+  "last_verified_date": "2026-11-29",
+  "architecture": {
+    "worker_role": "LIGHTWEIGHT_HEARTBEAT_AND_DISPATCHER_ONLY",
+    "d1_role": "NON_AUTHORITATIVE_QUEUE_AND_LEASE_MIRROR_ONLY",
+    "canonical_checkpoint_ledger": "GitHub versioned evidence-ledger branch after owner setup",
+    "bounded_compute": "GitHub Actions standard hosted runners on the public canonical repository",
+    "no_agent_inference_in_worker": true,
+    "no_heavy_python_in_worker": true,
+    "no_source_scraping_in_worker": true,
+    "no_durable_checkpoint_in_d1": true,
+    "no_local_or_self_hosted_runtime": true
+  },
+  "github_actions": {
+    "repository_visibility": "PUBLIC",
+    "standard_runner_cost": "FREE_INDEPENDENTLY_FOR_PUBLIC_REPOSITORIES",
+    "larger_runners": "FORBIDDEN_PAID",
+    "self_hosted_runners": "FORBIDDEN",
+    "job_execution": "BOUNDED_EPHEMERAL_PYTHON",
+    "source": "https://docs.github.com/en/billing/concepts/product-billing/github-actions"
+  },
+  "workers_free": {
+    "product_level_status": "VERIFIED_DOCUMENTED",
+    "requests_per_day": 100000,
+    "cpu_ms_per_cron_trigger": 10,
+    "memory_mb": 128,
+    "subrequests_per_request": 50,
+    "worker_size_mib": 64,
+    "max_cron_triggers_per_account": 5,
+    "planned_cron_triggers": 1,
+    "planned_cron_expression": "*/5 * * * *",
+    "timezone": "UTC",
+    "planned_invocations_per_day": 288,
+    "cron_trigger_change_propagation_max_minutes": 15,
+    "cron_event_dashboard_visibility_delay_max_minutes": 30,
+    "source": "https://developers.cloudflare.com/workers/platform/limits/",
+    "cron_source": "https://developers.cloudflare.com/workers/configuration/cron-triggers/"
+  },
+  "d1_free": {
+    "product_level_status": "VERIFIED_DOCUMENTED_AS_INCLUDED_IN_WORKERS_FREE",
+    "rows_read_per_day": 5000000,
+    "rows_written_per_day": 100000,
+    "account_storage_gib": 5,
+    "max_database_size_mib": 500,
+    "databases_per_account": 10,
+    "queries_per_worker_invocation": 50,
+    "time_travel_days": 7,
+    "single_threaded_per_database": true,
+    "data_egress_usd": 0,
+    "quota_overrun_behavior": "QUERIES_RETURN_ERRORS; NO_AUTOMATIC_PAID_UPGRADE; DO_NOT_UPGRADE",
+    "pricing_source": "https://developers.cloudflare.com/d1/platform/pricing/",
+    "limits_source": "https://developers.cloudflare.com/d1/platform/limits/",
+    "faq_source": "https://developers.cloudflare.com/d1/reference/faq/"
+  },
+  "planned_usage_estimate": {
+    "status": "ESTIMATE_NOT_MEASURED",
+    "assumptions": [
+      "One Cron invocation every five minutes.",
+      "At most two indexed D1 rows read per invocation for mirror/lease inspection.",
+      "One D1 heartbeat/lease mirror row upsert per invocation.",
+      "One Worker and one D1 database only."
+    ],
+    "cron_invocations_per_day": 288,
+    "worker_requests_per_day_if_cron_counts_against_request_quota": 288,
+    "worker_request_quota_percent_if_counted": 0.288,
+    "maximum_configured_cron_cpu_seconds_per_day": 2.88,
+    "d1_rows_read_per_day": 576,
+    "d1_read_quota_percent": 0.01152,
+    "d1_rows_written_per_day": 288,
+    "d1_write_quota_percent": 0.288,
+    "d1_persistent_rows": "ONE_CURRENT_HEARTBEAT_AND_LEASE_MIRROR_ROW; NO_AUDIT_LOG"
+  },
+  "strict_zero_cost_gate": {
+    "product_level_free_limits": "PASS",
+    "account_level_plan": "UNKNOWN",
+    "payment_method_requirement": "UNKNOWN",
+    "payment_method_on_file": "UNKNOWN",
+    "account_terms_reviewed": false,
+    "terms_accepted": false,
+    "owner_approval": "NOT_GRANTED",
+    "overall": "HOLD_BLOCKED_ACCOUNT_AND_BILLING_VERIFICATION",
+    "workers_free_plan_required": true,
+    "workers_paid_plan_allowed": false,
+    "paid_overage_allowed": false,
+    "paid_fallback_allowed": false,
+    "trial_credit_dependency_allowed": false,
+    "wallet_top_up_allowed": false,
+    "automatic_plan_upgrade_allowed": false,
+    "if_payment_method_is_required": "MARK_INELIGIBLE_DO_NOT_ACTIVATE",
+    "if_terms_create_financial_obligation": "MARK_INELIGIBLE_DO_NOT_ACTIVATE",
+    "spending_limit_is_sufficient_for_zero_cost": false,
+    "spending_limit_reason": "Cloudflare documents that a Workers spending limit is not an exact maximum bill and excludes the monthly subscription fee.",
+    "spending_limit_source": "https://developers.cloudflare.com/workers/platform/spend-management/"
+  },
+  "account_level_verification": {
+    "cloudflare_account_exists": "UNKNOWN",
+    "account_plan": "UNKNOWN",
+    "payment_method_requirement": "UNKNOWN",
+    "payment_method_on_file": "UNKNOWN",
+    "available_cron_trigger_slots": "UNKNOWN",
+    "d1_account_entitlement": "UNKNOWN",
+    "dashboard_inspected": false,
+    "billing_inspected": false,
+    "account_created": false,
+    "payment_method_added": false,
+    "billing_configured": false,
+    "status": "BLOCKED_UNKNOWN"
+  },
+  "scheduler_independence": {
+    "github_actions_schedule": "INDEPENDENT_BOUNDED_COMPUTE_SCHEDULER",
+    "cloudflare_cron": "INDEPENDENT_LIGHTWEIGHT_HEARTBEAT_DISPATCH_TRIGGER",
+    "shared_compute_dependency": "BOTH_PATHS_DISPATCH_TO_GITHUB_ACTIONS_STANDARD_RUNNERS",
+    "cloudflare_is_alternative_compute": "NO",
+    "github_actions_platform_outage": "DEGRADED_NO_VERIFIED_FREE_COMPUTE_FALLBACK",
+    "uptime_guarantee": "NONE"
+  },
+  "failover": {
+    "cloudflare_worker_unavailable": "GITHUB_ACTIONS_SCHEDULE_CONTINUES",
+    "cloudflare_worker_cpu_or_request_quota_exhausted": "OPEN_CLOUDFLARE_CIRCUIT; NO_PAID_FALLBACK; GITHUB_ACTIONS_SCHEDULE_CONTINUES",
+    "d1_unavailable_or_quota_exhausted": "OPEN_D1_MIRROR_CIRCUIT; KEEP_GITHUB_LEDGER_AUTHORITATIVE; GITHUB_ACTIONS_SCHEDULE_CONTINUES",
+    "github_api_403_or_429": "RESPECT_BLOCK_AND_RETRY_AFTER; OPEN_CIRCUIT; NO_BYPASS_OR_IDENTITY_ROTATION",
+    "github_actions_unavailable": "DEGRADED_NO_FREE_COMPUTE; DO_NOT_ACTIVATE_UNVERIFIED_PROVIDER",
+    "no_approved_free_model": "BLOCKED_NO_FREE_MODEL; DETERMINISTIC_TASKS_ONLY"
+  },
+  "worker_design_constraints": {
+    "cron_handler": "scheduled()",
+    "maximum_cpu_ms_per_invocation": 10,
+    "planned_d1_queries_per_invocation": 2,
+    "planned_github_api_subrequests_per_invocation": 1,
+    "max_subrequests_per_invocation": 50,
+    "no_model_inference": true,
+    "no_heavy_python": true,
+    "no_external_source_fetching": true,
+    "no_html_parsing": true,
+    "no_large_payloads": true,
+    "jwt_signing_cpu_benchmark": "NOT_MEASURED; MUST PASS UNDER 10 MS BEFORE ACTIVATION",
+    "d1_query_and_serialization_cpu_benchmark": "NOT_MEASURED; MUST PASS UNDER 10 MS BEFORE ACTIVATION"
+  },
+  "acceptance_gates": [
+    "Owner verifies the actual account is on Workers Free, not Workers Paid.",
+    "Owner verifies account-level payment-method requirement and terms; if payment method is required or terms create an unacceptable obligation, do not activate.",
+    "Verify one Cron Trigger slot is available within the account-wide limit of five.",
+    "Measure actual scheduled() CPU below the 10 ms Free limit, including token signing and D1 query/serialization.",
+    "Verify no paid overage, trial-credit dependency, automatic upgrade or billing obligation exists.",
+    "Verify D1 Free quota behavior without upgrading and prove D1 failure cannot corrupt canonical GitHub state.",
+    "Dispatcher credential is separately scoped to Actions:write only; no Contents, Workflows or Administration permission.",
+    "Test worker outage, D1 outage, 403, 429, quota exhaustion, duplicate dispatch, stale lease and GitHub Actions outage.",
+    "Prove GitHub Actions schedule continues when Cloudflare or D1 is unavailable.",
+    "No deployment before separate exact owner approval."
+  ],
+  "activation": {
+    "worker_deployed": false,
+    "cron_configured": false,
+    "d1_created": false,
+    "secrets_configured": false,
+    "dispatcher_app_created": false,
+    "billing_configured": false,
+    "payment_method_added": false,
+    "live_health_check": false,
+    "live_dispatch": false,
+    "live_failover_test": false,
+    "spend_inr": 0
+  },
+  "evidence_sources": [
+    {
+      "name": "Cloudflare Workers limits",
+      "url": "https://developers.cloudflare.com/workers/platform/limits/",
+      "last_updated": "2026-11-25",
+      "claims": [
+        "100000 requests/day",
+        "10 ms CPU per Cron Trigger",
+        "128 MB memory",
+        "50 subrequests/request",
+        "5 Cron Triggers/account"
+      ]
+    },
+    {
+      "name": "Cloudflare D1 pricing",
+      "url": "https://developers.cloudflare.com/d1/platform/pricing/",
+      "last_updated": "2026-08-24",
+      "claims": [
+        "5 million rows read/day",
+        "100000 rows written/day",
+        "5 GB total storage",
+        "no D1 data egress charge"
+      ]
+    },
+    {
+      "name": "Cloudflare D1 limits",
+      "url": "https://developers.cloudflare.com/d1/platform/limits/",
+      "last_updated": "2026-11-20",
+      "claims": [
+        "10 databases/account on Free",
+        "500 MB per database",
+        "5 GB account storage",
+        "7 day Time Travel",
+        "50 queries per Worker invocation"
+      ]
+    },
+    {
+      "name": "Cloudflare D1 FAQ",
+      "url": "https://developers.cloudflare.com/d1/reference/faq/",
+      "last_updated": "2026-04-21",
+      "claims": [
+        "Workers Free includes D1",
+        "quota overrun returns errors",
+        "paid upgrade removes limits"
+      ]
+    },
+    {
+      "name": "Cloudflare Workers spending limits",
+      "url": "https://developers.cloudflare.com/workers/platform/spend-management/",
+      "last_updated": "2026-11-13",
+      "claims": [
+        "spending limit is not an exact maximum bill",
+        "monthly subscription fee is excluded"
+      ]
+    },
+    {
+      "name": "Cloudflare Cron Triggers",
+      "url": "https://developers.cloudflare.com/workers/configuration/cron-triggers/",
+      "last_updated": "2026-08-24",
+      "claims": [
+        "scheduled handler",
+        "UTC execution",
+        "configuration propagation up to 15 minutes",
+        "past event visibility may take up to 30 minutes"
+      ]
+    },
+    {
+      "name": "GitHub Actions billing",
+      "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+      "claims": [
+        "standard GitHub-hosted runners in public repositories remain free independently"
+      ]
+    }
+  ],
+  "deployment_status": "NOT_DEPLOYED"
+}
