@@ -20,7 +20,15 @@
     "larger_runners": "FORBIDDEN_PAID",
     "self_hosted_runners": "FORBIDDEN",
     "job_execution": "BOUNDED_EPHEMERAL_PYTHON",
-    "source": "https://docs.github.com/en/billing/concepts/product-billing/github-actions"
+    "source": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+    "runner_label": "ubuntu-24.04",
+    "standard_runner_specs_public_repo": {
+      "vcpus": 4,
+      "ram_gib": 16,
+      "ssd_gib": 14,
+      "fresh_instance_per_job": true
+    },
+    "workflow_timeout_minutes": 20
   },
   "workers_free": {
     "product_level_status": "VERIFIED_DOCUMENTED",
@@ -53,7 +61,8 @@
     "quota_overrun_behavior": "QUERIES_RETURN_ERRORS; NO_AUTOMATIC_PAID_UPGRADE; DO_NOT_UPGRADE",
     "pricing_source": "https://developers.cloudflare.com/d1/platform/pricing/",
     "limits_source": "https://developers.cloudflare.com/d1/platform/limits/",
-    "faq_source": "https://developers.cloudflare.com/d1/reference/faq/"
+    "faq_source": "https://developers.cloudflare.com/d1/reference/faq/",
+    "single_threaded_source": "https://developers.cloudflare.com/d1/platform/limits/"
   },
   "planned_usage_estimate": {
     "status": "ESTIMATE_NOT_MEASURED",
@@ -61,7 +70,8 @@
       "One Cron invocation every five minutes.",
       "At most two indexed D1 rows read per invocation for mirror/lease inspection.",
       "One D1 heartbeat/lease mirror row upsert per invocation.",
-      "One Worker and one D1 database only."
+      "One Worker and one D1 database only.",
+      "Conservatively budget two D1 rows written per heartbeat upsert to account for index maintenance; actual rows_written must be measured from D1 query metadata."
     ],
     "cron_invocations_per_day": 288,
     "worker_requests_per_day_if_cron_counts_against_request_quota": 288,
@@ -69,9 +79,12 @@
     "maximum_configured_cron_cpu_seconds_per_day": 2.88,
     "d1_rows_read_per_day": 576,
     "d1_read_quota_percent": 0.01152,
-    "d1_rows_written_per_day": 288,
-    "d1_write_quota_percent": 0.288,
-    "d1_persistent_rows": "ONE_CURRENT_HEARTBEAT_AND_LEASE_MIRROR_ROW; NO_AUDIT_LOG"
+    "d1_rows_written_per_day": 576,
+    "d1_write_quota_percent": 0.576,
+    "d1_persistent_rows": "ONE_CURRENT_HEARTBEAT_AND_LEASE_MIRROR_ROW; NO_AUDIT_LOG",
+    "d1_row_write_amplification": "2_ROWS_PER_UPSERT_CONSERVATIVE_ESTIMATE_DUE_TO_INDEX_MAINTENANCE",
+    "planned_d1_queries_per_worker_invocation": 1,
+    "planned_d1_query_pattern": "ONE_D1_BATCH_WITH_TWO_STATEMENTS; D1 batch counts as one Worker query subrequest"
   },
   "strict_zero_cost_gate": {
     "product_level_free_limits": "PASS",
@@ -235,6 +248,16 @@
       "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
       "claims": [
         "standard GitHub-hosted runners in public repositories remain free independently"
+      ]
+    },
+    {
+      "name": "Cloudflare D1 concurrency and batch limits",
+      "url": "https://developers.cloudflare.com/d1/platform/limits/",
+      "last_updated": "2026-11-20",
+      "claims": [
+        "each D1 database is single-threaded",
+        "batch() counts as one query against per-Worker query limit",
+        "indexed writes can add at least one additional row write"
       ]
     }
   ],

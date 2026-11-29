@@ -67,9 +67,9 @@ Estimated usage, not measured:
 | Cron invocations | 288 | 5 triggers/account | 1 trigger planned |
 | Worker requests, if Cron is counted | 288 | 100,000/day | 0.288% |
 | D1 rows read | 576 | 5,000,000/day | 0.01152% |
-| D1 rows written | 288 | 100,000/day | 0.288% |
+| D1 rows written | 576 conservative | 100,000/day | 0.576% |
 
-These estimates assume indexed point lookups and one upsert. Actual CPU, request accounting and D1 row usage have not been measured.
+These estimates assume indexed point lookups, one batch containing two statements, and two rows written per upsert to conservatively account for index maintenance. Actual CPU, request accounting and D1 row usage have not been measured. Cloudflare documents that D1 batches count as one query against the per-invocation query limit, and indexed writes can add at least one extra row write.
 
 A 10 ms Cron CPU ceiling is tight. JWT signing, D1 query execution and result serialization must be measured on the actual Free runtime before activation. The Cloudflare documentation says D1 operations and serialization execute within Workers CPU/memory limits.
 
@@ -134,3 +134,10 @@ Source: https://developers.cloudflare.com/workers/configuration/cron-triggers/
 - Verified settled revenue: ₹0.
 
 This audit does not authorize activation. S8 remains a design candidate until account-level eligibility and owner approval pass.
+
+
+## 8. Repository policy validation
+
+The S8-A machine-readable policy and report commit 0804b831752b7d1595a4cd8d4250d73ef828f870 passed GitHub Actions run 46219441942 / job 141210685076: SUCCESS; Python 3.12.3; LangGraph 1.2.22; 47 hash-locked packages; pip check clean; 3 runtime integration tests; 251 passed, 1 expected skip, 11 subtests passed; 0 failures.
+
+This validates repository policy/schema consistency only. It is not a Cloudflare account or deployment test.
