@@ -141,3 +141,14 @@ Residual risk is explicit: GitHub Contents write is repository-wide. A compromis
 
 Official GitHub Git Trees documentation confirms that sha: null deletes an existing path in a tree update, and recursive tree responses expose truncated; incomplete tree listings must not be treated as complete:
 - https://docs.github.com/en/rest/git/trees
+
+
+## 12. S7-B5A2 exact-head validation — PASS
+
+- Code commit: 73b4be10c6581ac0379c5fa429bc8383882cc952.
+- GitHub Actions run: 46218686164; job: 141208407476; conclusion: SUCCESS.
+- Runner: ubuntu-24.04; Python 3.12.3; LangGraph 1.2.22; 47 hash-locked packages; pip check clean.
+- Full suite: 248 passed, 1 expected skip, 11 subtests passed; 0 failures.
+- New FakeTransport tests cover inherited code-tree pruning, existing state-object rejection, unknown state-path rejection and truncated-tree fail-closed behavior. FakeDurableStore tests cover atomic pruning and preservation of the original parent snapshot.
+- Exact fetch-back: all seven changed code/test/config/documentation paths matched their committed Git blob SHAs.
+- This is synthetic/FakeTransport validation only. No live branch, Git Data write, ruleset, App, secret, publisher workflow, cloud service or source egress was activated.
