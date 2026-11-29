@@ -74,18 +74,18 @@
   },
   "acceptance": {
     "unit_tests_added": 6,
-    "expected_full_suite_total": 248,
-    "previous_verified_baseline": "242_PASSED_1_EXPECTED_SKIP_11_SUBTESTS",
-    "current_ci_status": "PASS_CODE_COMMIT_73B4BE10",
+    "expected_full_suite_total": 251,
+    "previous_verified_baseline": "248_PASSED_1_EXPECTED_SKIP_11_SUBTESTS",
+    "current_ci_status": "PASS_FULL_SUITE_EXACT_HEAD_867F190",
     "fetchback_verification_required": true,
-    "expected_passed": 248,
+    "expected_passed": 251,
     "expected_skipped": 1,
     "last_observed_run": {
-      "run_id": 46218686164,
-      "job_id": 141208407476,
-      "head_sha": "73b4be10c6581ac0379c5fa429bc8383882cc952",
+      "run_id": 46219206977,
+      "job_id": 141209965549,
+      "head_sha": "867f190f709fb00a252ec24a55fc03482f20f0b7",
       "conclusion": "success",
-      "passed": 248,
+      "passed": 251,
       "failed": 0,
       "skipped": 1,
       "subtests_passed": 11,
@@ -94,13 +94,13 @@
       "langgraph_runtime_tests": 3,
       "runner": "ubuntu-24.04",
       "python": "3.12.3",
-      "url": "https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46218686164"
+      "url": "https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46219206977"
     },
-    "verified_run_id": 46218686164,
-    "verified_head_sha": "73b4be10c6581ac0379c5fa429bc8383882cc952",
+    "verified_run_id": 46219206977,
+    "verified_head_sha": "867f190f709fb00a252ec24a55fc03482f20f0b7",
     "verified_result": {
       "conclusion": "success",
-      "passed": 248,
+      "passed": 251,
       "failed": 0,
       "skipped": 1,
       "subtests_passed": 11,
@@ -452,7 +452,7 @@
       "live_branch_creation": false,
       "live_git_data_write": false,
       "publisher_activation": false,
-      "exact_head_ci": "PASS_248_PASSED_1_EXPECTED_SKIP_11_SUBTESTS"
+      "exact_head_ci": "PASS_251_PASSED_1_EXPECTED_SKIP_11_SUBTESTS"
     },
     "decision": "BRANCH_SEPARATED_LEDGER_CODE_TREE_PRUNING_CI_PASS_OWNER_SETUP_PENDING"
   },

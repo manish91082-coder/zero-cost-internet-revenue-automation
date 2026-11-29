@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project_id": "ZCIRA-2026-11-13",
-  "status": "S5_PENDING_WRITE_SCHEDULING_RACE_REMEDIATION_CI_PENDING",
+  "status": "S5_EDGE_CASE_HARDENING_CI_PASS_FULL_CONFORMANCE_NOT_CLAIMED",
   "framework": "langgraph",
   "pinned_package": {
     "name": "langgraph",
@@ -120,17 +120,21 @@
     "publisher_workflow_enabled": false,
     "branch_protection_enabled": false,
     "latest_validation_run": {
-      "run_id": 45933633563,
-      "job_id": 140291698070,
-      "head_sha": "49ebf122b198855d6f3ecaf87d7b225985233c09",
+      "run_id": 46219206977,
+      "job_id": 141209965549,
+      "head_sha": "867f190f709fb00a252ec24a55fc03482f20f0b7",
       "conclusion": "success",
-      "passed": 228,
+      "passed": 251,
       "failed": 0,
       "skipped": 1,
-      "subtests_passed": 9,
+      "subtests_passed": 11,
       "hash_locked_packages": 47,
       "pip_check": "PASS_NO_BROKEN_REQUIREMENTS",
-      "langgraph_runtime_tests": 3
+      "langgraph_runtime_tests": 3,
+      "runner": "ubuntu-24.04",
+      "python": "3.12.3",
+      "langgraph_version": "1.2.22",
+      "url": "https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46219206977"
     },
     "schema_contract_validation": "PASS_EXACT_HEAD_READ_ONLY_CI",
     "latest_attempted_run": {
@@ -143,15 +147,14 @@
       "skipped": 1,
       "subtests_passed": 11,
       "failure_test": "test_real_langgraph_interrupt_resume_across_two_saver_instances",
-      "failure": "put_writes observed a checkpoint ID before its checkpoint commit became visible",
-      "url": "https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46218902619"
+      "failure": "put_writes observed a checkpoint ID before its checkpoint commit became visible"
     },
     "pending_write_timestamp_independent_idempotency": "PASS",
     "zero_limit_list_semantics": "PASS",
     "adapter_graph_binding_test": "PASS",
-    "concurrent_saver_method_serialization": "IMPLEMENTED_CI_PENDING",
-    "pending_write_before_checkpoint": "IMPLEMENTED_CI_PENDING",
-    "pending_checkpoint_reference_bound": "IMPLEMENTED_CI_PENDING",
+    "concurrent_saver_method_serialization": "PASS_EXACT_HEAD_CI",
+    "pending_write_before_checkpoint": "PASS_BOUNDED_AND_HIDDEN_UNTIL_CHECKPOINT_EXISTS",
+    "pending_checkpoint_reference_bound": "PASS_16_DISTINCT_REFERENCES",
     "last_known_successful_full_suite": {
       "run_id": 46218686164,
       "head_sha": "73b4be10c6581ac0379c5fa429bc8383882cc952",
@@ -161,7 +164,12 @@
       "skipped": 1,
       "subtests_passed": 11
     },
-    "recovery_plan": "Serialize sync saver operations, allow bounded pre-checkpoint pending writes, hide orphan writes until matching checkpoint exists, then rerun exact-head CI."
+    "recovery_plan": "RESOLVED: synchronous saver operations serialized; pending writes may precede checkpoint commit within a 16-reference run bound; get_tuple/list expose writes only for persisted checkpoints.",
+    "failure_resolution_run": {
+      "run_id": 46219206977,
+      "resolved_run_id": 46218902619,
+      "resolution": "Per-saver RLock plus bounded pre-checkpoint pending writes; orphan writes stay invisible until checkpoint exists."
+    }
   },
   "routing_channels": {
     "prefix": "branch:to:",
