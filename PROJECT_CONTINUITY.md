@@ -1154,3 +1154,11 @@ The Phase 24 work items in this section were completed in Phase 24 Batches 1–4
 - S8 remains HOLD pending account-level no-cost eligibility, CPU benchmark, failure tests and separate owner approval. No live health/failover test. Spend ₹0; verified settled revenue ₹0.
 
 - S8-A policy/report commit 0804b831752b7d1595a4cd8d4250d73ef828f870 passed exact-head GitHub Actions run 46219441942 / job 141210685076: SUCCESS; 251 passed, 1 expected skip, 11 subtests passed, 0 failures. This is repository validation only, not a Cloudflare deployment test.
+
+
+## 65. S8-A conservative usage correction and exact-head policy CI (2026-11-29)
+
+- D1 write usage was conservatively revised from 288 to 576 rows/day: one heartbeat/lease upsert per five-minute invocation is budgeted as two row writes to account for index maintenance. The estimate is not observed telemetry. One D1 batch with two statements is planned; Cloudflare documents that a batch counts as one query against the per-Worker invocation query limit.
+- D1 is single-threaded per database; the design uses one small database and one invocation every five minutes. No audit/checkpoint history is stored in D1.
+- S8-A policy/report head 9d174cdf1bb82effe172293f9fa4849acd4a7136 passed exact-head GitHub Actions run 46219565939 / job 141211045261: SUCCESS; Python 3.12.3; LangGraph 1.2.22; 47 hash-locked packages; pip check clean; 3 runtime integration tests; **251 passed, 1 expected skip, 11 subtests passed**, 0 failures.
+- The CI run validates repository policy and tests only. Cloudflare account-level billing eligibility remains UNKNOWN; no deployment or live health/failover test occurred.

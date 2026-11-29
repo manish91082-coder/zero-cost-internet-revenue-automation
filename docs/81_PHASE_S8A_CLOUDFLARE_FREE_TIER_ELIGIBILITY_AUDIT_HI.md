@@ -141,3 +141,12 @@ This audit does not authorize activation. S8 remains a design candidate until ac
 The S8-A machine-readable policy and report commit 0804b831752b7d1595a4cd8d4250d73ef828f870 passed GitHub Actions run 46219441942 / job 141210685076: SUCCESS; Python 3.12.3; LangGraph 1.2.22; 47 hash-locked packages; pip check clean; 3 runtime integration tests; 251 passed, 1 expected skip, 11 subtests passed; 0 failures.
 
 This validates repository policy/schema consistency only. It is not a Cloudflare account or deployment test.
+
+
+## 9. Exact-head validation after conservative D1 write-amplification correction
+
+- Policy/report head: 9d174cdf1bb82effe172293f9fa4849acd4a7136.
+- GitHub Actions run: 46219565939 / job 141211045261: SUCCESS.
+- Python 3.12.3; LangGraph 1.2.22; 47 hash-locked packages; pip check clean; 3 runtime integration tests passed.
+- Full suite: 251 passed, 1 expected skip, 11 subtests passed; 0 failures.
+- This validates the machine-readable policy and documentation update only. No Cloudflare account, Worker, Cron Trigger, D1 database, secret or deployment was accessed or created.
