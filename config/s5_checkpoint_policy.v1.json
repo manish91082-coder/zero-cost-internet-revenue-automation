@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project_id": "ZCIRA-2026-11-13",
-  "status": "S5_EDGE_CASE_HARDENING_CI_PASS_FULL_CONFORMANCE_NOT_CLAIMED",
+  "status": "S5_PENDING_WRITE_SCHEDULING_RACE_REMEDIATION_CI_PENDING",
   "framework": "langgraph",
   "pinned_package": {
     "name": "langgraph",
@@ -56,7 +56,8 @@
     "max_total_checkpoint_bytes_per_run": 4194304,
     "max_graph_runtime_seconds": 600,
     "writer_lease_ttl_seconds": 900,
-    "max_pending_write_records_per_checkpoint": 64
+    "max_pending_write_records_per_checkpoint": 64,
+    "max_pending_checkpoint_refs_per_run": 16
   },
   "recovery": {
     "crash_recovery": "resume from latest fetch-back-verified checkpoint for same run_id",
@@ -96,7 +97,11 @@
     "Checkpoint channel_values and pending writes both support only schema-bounded branch:to routes whose targets are bound to the exact compiled graph node set",
     "Duplicate pending writes remain idempotent when created_at changes across retry while conflicting content for the same identity fails closed",
     "LangGraph list(limit=0) returns an empty iterator without emitting one checkpoint",
-    "build_langgraph_graph binds the saver to the exact graph node set before compile"
+    "build_langgraph_graph binds the saver to the exact graph node set before compile",
+    "Serialize synchronous checkpointer put, put_writes, get_tuple and list operations under one per-saver reentrant lock because LangGraph schedules checkpoint persistence in background workers.",
+    "Permit bounded pending writes to arrive before the matching checkpoint commit; do not expose them through get_tuple/list until the checkpoint exists.",
+    "Bound the union of persisted checkpoint IDs and pending checkpoint references to the 16-checkpoint run maximum.",
+    "Exercise pending-write-before-checkpoint ordering and concurrent put/put_writes against the same retained writer lease."
   ],
   "core_sync_methods": [
     "put",
@@ -129,18 +134,34 @@
     },
     "schema_contract_validation": "PASS_EXACT_HEAD_READ_ONLY_CI",
     "latest_attempted_run": {
-      "run_id": 45933219636,
-      "head_sha": "2ea9aec1c439cbdd533c3d8acd0f0f40b14d4dec",
+      "run_id": 46218902619,
+      "job_id": 141209040442,
+      "head_sha": "026aa803851223e1ef39d8c65b79187c53ec0c9d",
       "conclusion": "failure",
-      "passed": 222,
+      "passed": 247,
       "failed": 1,
       "skipped": 1,
-      "subtests_passed": 9,
-      "failure": "checkpoint channel_values schema rejected branch:to:node_a"
+      "subtests_passed": 11,
+      "failure_test": "test_real_langgraph_interrupt_resume_across_two_saver_instances",
+      "failure": "put_writes observed a checkpoint ID before its checkpoint commit became visible",
+      "url": "https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46218902619"
     },
     "pending_write_timestamp_independent_idempotency": "PASS",
     "zero_limit_list_semantics": "PASS",
-    "adapter_graph_binding_test": "PASS"
+    "adapter_graph_binding_test": "PASS",
+    "concurrent_saver_method_serialization": "IMPLEMENTED_CI_PENDING",
+    "pending_write_before_checkpoint": "IMPLEMENTED_CI_PENDING",
+    "pending_checkpoint_reference_bound": "IMPLEMENTED_CI_PENDING",
+    "last_known_successful_full_suite": {
+      "run_id": 46218686164,
+      "head_sha": "73b4be10c6581ac0379c5fa429bc8383882cc952",
+      "conclusion": "success",
+      "passed": 248,
+      "failed": 0,
+      "skipped": 1,
+      "subtests_passed": 11
+    },
+    "recovery_plan": "Serialize sync saver operations, allow bounded pre-checkpoint pending writes, hide orphan writes until matching checkpoint exists, then rerun exact-head CI."
   },
   "routing_channels": {
     "prefix": "branch:to:",
@@ -162,5 +183,18 @@
     "full_base_checkpoint_saver_conformance": false,
     "live_git_data_write_tested": false,
     "publisher_workflow_enabled": false
+  },
+  "concurrency": {
+    "sync_saver_methods": "PER_INSTANCE_REENTRANT_LOCK",
+    "serialized_methods": [
+      "put",
+      "put_writes",
+      "get_tuple",
+      "list"
+    ],
+    "pending_writes_may_precede_checkpoint_commit": true,
+    "visibility_rule": "pending writes remain invisible until their matching checkpoint exists",
+    "max_distinct_checkpoint_references_per_run": 16,
+    "async_graph_execution": "DISABLED_FAIL_CLOSED"
   }
 }

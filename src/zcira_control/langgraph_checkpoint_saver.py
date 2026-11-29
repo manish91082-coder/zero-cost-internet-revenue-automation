@@ -5,6 +5,8 @@ import json
 import math
 import re
 from collections.abc import Iterator, Mapping, Sequence
+from functools import wraps
+from threading import RLock
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -85,6 +87,25 @@ class CheckpointContractError(RuntimeError):
 
 class CheckpointAsyncUnsupported(NotImplementedError):
     """Asynchronous graph execution is intentionally disabled in ZCIRA S5."""
+
+
+
+def _synchronized(method: Any) -> Any:
+    @wraps(method)
+    def wrapped(self: Any, *args: Any, **kwargs: Any) -> Any:
+        with self._operation_lock:
+            return method(self, *args, **kwargs)
+    return wrapped
+
+
+def _synchronized_iterator(method: Any) -> Any:
+    @wraps(method)
+    def wrapped(self: Any, *args: Any, **kwargs: Any) -> Any:
+        def iterator():
+            with self._operation_lock:
+                yield from method(self, *args, **kwargs)
+        return iterator()
+    return wrapped
 
 
 class LangGraphCheckpointUnavailable(RuntimeError):
@@ -201,6 +222,7 @@ class LangGraphCheckpointSaver(BaseCheckpointSaver):
         self.run_id = run_id
         self.now_fn = now_fn or (lambda: datetime.now(timezone.utc))
         self.allowed_node_names: frozenset[str] | None = None
+        self._operation_lock = RLock()
 
         repo_root = Path(__file__).resolve().parents[2]
         selected_schema_dir = Path(schema_dir) if schema_dir is not None else repo_root / "schemas" / "v1"
@@ -226,6 +248,7 @@ class LangGraphCheckpointSaver(BaseCheckpointSaver):
         self.max_pending_batch_bytes = int(bounds.get("max_pending_write_batch_bytes", 65536))
         self.max_total_bytes = int(bounds.get("max_total_checkpoint_bytes_per_run", 4194304))
         self.max_pending_records = int(bounds.get("max_pending_write_records_per_checkpoint", 64))
+        self.max_pending_checkpoint_refs = int(bounds.get("max_pending_checkpoint_refs_per_run", 16))
         self.lease_ttl_seconds = int(bounds.get("writer_lease_ttl_seconds", 900))
         if (
             self.max_checkpoints != 16
@@ -233,6 +256,7 @@ class LangGraphCheckpointSaver(BaseCheckpointSaver):
             or self.max_pending_batch_bytes != 65536
             or self.max_total_bytes != 4194304
             or self.max_pending_records != 64
+            or self.max_pending_checkpoint_refs != self.max_checkpoints
             or not 30 <= self.lease_ttl_seconds <= 3600
         ):
             raise CheckpointContractError("S5 bounds differ from the locked checkpoint policy")
@@ -413,6 +437,7 @@ class LangGraphCheckpointSaver(BaseCheckpointSaver):
         )
         self.lease_commit_sha = commit_sha
 
+    @_synchronized
     def put(
         self,
         config: Mapping[str, Any],
@@ -459,6 +484,9 @@ class LangGraphCheckpointSaver(BaseCheckpointSaver):
                 raise CheckpointContractError("same checkpoint identity was reused with different content")
             return {"configurable": {"thread_id": self.run_id, "checkpoint_ns": "", "checkpoint_id": checkpoint_id}}
 
+        pending_checkpoint_ids = {item["checkpoint_id"] for item in pending}
+        if len(set(by_id) | pending_checkpoint_ids | {checkpoint_id}) > self.max_pending_checkpoint_refs:
+            raise CheckpointContractError("maximum distinct checkpoint references per run exceeded")
         checkpoint_index = max((item["checkpoint_index"] for item in checkpoints), default=0) + 1
         if checkpoint_index > self.max_checkpoints:
             raise CheckpointContractError("maximum checkpoints per run exceeded")
@@ -485,6 +513,7 @@ class LangGraphCheckpointSaver(BaseCheckpointSaver):
         self._commit_object(CHECKPOINT_KIND, checkpoint_id, payload, "zcira: persist LangGraph checkpoint")
         return {"configurable": {"thread_id": self.run_id, "checkpoint_ns": "", "checkpoint_id": checkpoint_id}}
 
+    @_synchronized
     def put_writes(
         self,
         config: Mapping[str, Any],
@@ -545,8 +574,10 @@ class LangGraphCheckpointSaver(BaseCheckpointSaver):
 
         head, manifest, _ = self._assert_lease()
         checkpoints, pending = self._run_objects(head, manifest)
-        if checkpoint_id not in {item["checkpoint_id"] for item in checkpoints}:
-            raise CheckpointContractError("pending writes reference a checkpoint outside this run")
+        checkpoint_ids = {item["checkpoint_id"] for item in checkpoints}
+        pending_checkpoint_ids = {item["checkpoint_id"] for item in pending}
+        if len(checkpoint_ids | pending_checkpoint_ids | {checkpoint_id}) > self.max_pending_checkpoint_refs:
+            raise CheckpointContractError("maximum distinct pending checkpoint references per run exceeded")
         for existing in pending:
             if existing["checkpoint_id"] != checkpoint_id:
                 continue
@@ -598,6 +629,7 @@ class LangGraphCheckpointSaver(BaseCheckpointSaver):
             pending_writes=[item[1] for item in writes],
         )
 
+    @_synchronized
     def get_tuple(self, config: Mapping[str, Any]) -> CheckpointTuple | None:
         _, checkpoint_id = self._config_parts(config)
         head, manifest, _ = self._assert_lease()
@@ -614,6 +646,7 @@ class LangGraphCheckpointSaver(BaseCheckpointSaver):
             raise StateIntegrityError("checkpoint parent reference is missing from the canonical run ledger")
         return self._tuple_for(selected, pending)
 
+    @_synchronized_iterator
     def list(
         self,
         config: Mapping[str, Any] | None,

@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -252,6 +254,92 @@ def test_branch_route_channel_requires_exact_compiled_node_binding():
         saver.put_writes(saved, [("branch:to:node_b", None)], "route-task-b", "~__pregel_pull, __start__")
     with pytest.raises(CheckpointContractError):
         saver.bind_graph_nodes(("node_b",))
+
+
+def test_pending_writes_can_precede_checkpoint_commit_and_remain_hidden_until_checkpoint_exists():
+    _, _, _, saver, now = make_saver()
+    checkpoint_id = "00000000-0000-6000-8000-000000000010"
+    future_config = make_config(checkpoint_id=checkpoint_id)
+
+    saver.put_writes(
+        future_config,
+        [("completed_task_ids", ["early-write"])],
+        "task-early-write",
+        "node_a",
+    )
+    assert saver.get_tuple(future_config) is None
+
+    saved = saver.put(
+        make_config(),
+        make_checkpoint(checkpoint_id, now),
+        {},
+        {},
+    )
+    restored = saver.get_tuple(saved)
+    assert restored is not None
+    assert restored.pending_writes == [
+        ("task-early-write", "completed_task_ids", ["early-write"])
+    ]
+
+
+def test_future_pending_checkpoint_references_are_bounded_to_run_checkpoint_limit():
+    store, _, _, saver, _ = make_saver()
+    for index in range(saver.max_pending_checkpoint_refs):
+        checkpoint_id = f"future-checkpoint-{index:02d}"
+        saver.put_writes(
+            make_config(checkpoint_id=checkpoint_id),
+            [("completed_task_ids", [index])],
+            f"task-{index:02d}",
+            f"node_{index:02d}",
+        )
+    head_before_rejected_write = store.read_head()
+    with pytest.raises(CheckpointContractError):
+        saver.put_writes(
+            make_config(checkpoint_id="future-checkpoint-overflow"),
+            [("completed_task_ids", ["overflow"])],
+            "task-overflow",
+            "node_overflow",
+        )
+    assert store.read_head() == head_before_rejected_write
+
+
+def test_concurrent_put_and_put_writes_are_serialized_under_one_saver_lease():
+    store, _, _, saver, now = make_saver()
+    checkpoint_id = "00000000-0000-6000-8000-000000000011"
+    future_config = make_config(checkpoint_id=checkpoint_id)
+    barrier = Barrier(2)
+
+    def write_pending():
+        barrier.wait()
+        saver.put_writes(
+            future_config,
+            [("completed_task_ids", ["concurrent-write"])],
+            "task-concurrent",
+            "node_a",
+        )
+
+    def write_checkpoint():
+        barrier.wait()
+        return saver.put(
+            make_config(),
+            make_checkpoint(checkpoint_id, now),
+            {},
+            {},
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending_future = pool.submit(write_pending)
+        checkpoint_future = pool.submit(write_checkpoint)
+        pending_future.result()
+        saved = checkpoint_future.result()
+
+    restored = saver.get_tuple(saved)
+    assert restored is not None
+    assert restored.pending_writes == [
+        ("task-concurrent", "completed_task_ids", ["concurrent-write"])
+    ]
+    assert store.read_head() == saver.lease_commit_sha
+
 
 
 def test_real_langgraph_interrupt_resume_across_two_saver_instances():
