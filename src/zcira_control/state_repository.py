@@ -63,6 +63,14 @@ class DurableStateStore(Protocol):
     def commit_files(self, expected_head_sha: str, files: Mapping[str, str], message: str) -> dict[str, Any]:
         ...
 
+    def bootstrap_state_tree(
+        self,
+        expected_head_sha: str,
+        files: Mapping[str, str],
+        message: str,
+    ) -> dict[str, Any]:
+        ...
+
 
 def canonical_json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
@@ -219,7 +227,8 @@ class StateRepository:
         This method never creates a branch. The caller must first create the
         evidence-ledger branch through an owner-approved repository operation.
         Non-empty, leased, killed, malformed or digest-invalid legacy state is
-        rejected. The old main commit remains immutable in Git history.
+        rejected. The bootstrap commit also prunes inherited non-state paths from
+        the ledger HEAD; main and its history remain untouched.
         """
         if now.tzinfo is None:
             raise PolicyError("ledger bootstrap time must include a timezone")
@@ -280,7 +289,10 @@ class StateRepository:
         next_manifest["state_digest"] = compute_state_digest(next_manifest)
         validate_manifest(next_manifest)
         files = {MANIFEST_PATH: canonical_json(next_manifest)}
-        result = self.store.commit_files(head, files, message)
+        bootstrap = getattr(self.store, "bootstrap_state_tree", None)
+        if not callable(bootstrap):
+            raise PolicyError("durable store cannot prove and prune the inherited ledger tree")
+        result = bootstrap(head, files, message)
         self._verify_commit(result["commit_sha"], files)
         return result["commit_sha"]
 

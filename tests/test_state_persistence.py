@@ -50,6 +50,38 @@ class FakeDurableStore:
         self.head = new_sha
         return {"base_commit_sha": expected_head_sha, "commit_sha": new_sha}
 
+    def bootstrap_state_tree(self, expected_head_sha, files, message):
+        if expected_head_sha != self.head:
+            raise StaleCheckpoint("stale fake bootstrap head")
+        if set(files) != {MANIFEST_PATH}:
+            raise PolicyError("fake bootstrap may retain only the manifest")
+        snapshot = self.snapshots[self.head]
+        if MANIFEST_PATH not in snapshot:
+            raise StateIntegrityError("fake bootstrap manifest is missing")
+        for path in snapshot:
+            if path.startswith(("state/", "evidence/")) and path not in {MANIFEST_PATH, "state/README.md"}:
+                raise StateIntegrityError("fake bootstrap refuses existing state/evidence data")
+        deleted_paths = sorted(set(snapshot) - set(files))
+        payload = json.dumps(
+            {
+                "parent": expected_head_sha,
+                "message": message,
+                "files": sorted(files.items()),
+                "deleted_paths": deleted_paths,
+            },
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        new_sha = hashlib.sha1(payload.encode()).hexdigest()
+        self.snapshots[new_sha] = dict(files)
+        self.head = new_sha
+        return {
+            "base_commit_sha": expected_head_sha,
+            "commit_sha": new_sha,
+            "deleted_paths": deleted_paths,
+            "data_only_tree_verified": True,
+        }
+
 
 def validate_event(kind, payload):
     if kind != "state_event" or payload.get("schema_version") != "1.0.0" or not payload.get("event_id"):
@@ -371,6 +403,43 @@ class StateRepositoryTests(unittest.TestCase):
                 NOW + timedelta(seconds=2),
                 "should fail closed",
             )
+
+    def test_empty_ledger_bootstrap_prunes_inherited_code_and_workflow_tree(self):
+        legacy = make_legacy_main_manifest()
+        legacy_raw = canonical_json(legacy)
+        legacy_head = self.store.read_head()
+        inherited = {
+            MANIFEST_PATH: legacy_raw,
+            "state/README.md": "# legacy state documentation",
+            ".github/workflows/zcira-readonly-validation.yml": "name: legacy",
+            "src/zcira_control/policy.py": "trusted code",
+            "config/s7b_publisher_policy.v1.json": "{}",
+            "README.md": "legacy repository readme",
+        }
+        self.store.snapshots[legacy_head].update(inherited)
+        original_snapshot = dict(self.store.snapshots[legacy_head])
+
+        migrated_head = self.repo.bootstrap_empty_ledger(NOW + timedelta(seconds=1))
+
+        self.assertEqual(set(self.store.snapshots[migrated_head]), {MANIFEST_PATH})
+        self.assertEqual(self.store.snapshots[legacy_head], original_snapshot)
+        self.assertEqual(self.store.read_file(MANIFEST_PATH, migrated_head), canonical_json(self.repo.load()[1]))
+
+    def test_empty_ledger_bootstrap_rejects_existing_state_object_without_mutation(self):
+        legacy = make_legacy_main_manifest()
+        legacy_raw = canonical_json(legacy)
+        legacy_head = self.store.read_head()
+        object_content = "{}"
+        object_path = "state/objects/" + hashlib.sha256(object_content.encode()).hexdigest() + ".json"
+        self.store.snapshots[legacy_head][MANIFEST_PATH] = legacy_raw
+        self.store.snapshots[legacy_head][object_path] = object_content
+        original_snapshot = dict(self.store.snapshots[legacy_head])
+
+        with self.assertRaises(StateIntegrityError):
+            self.repo.bootstrap_empty_ledger(NOW + timedelta(seconds=1))
+
+        self.assertEqual(self.store.read_head(), legacy_head)
+        self.assertEqual(self.store.snapshots[legacy_head], original_snapshot)
 
 
 if __name__ == "__main__":

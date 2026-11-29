@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project_id": "ZCIRA-2026-11-13",
-  "status": "S7B5A_BRANCH_AWARE_STATE_STORE_CODE_CI_PASS_OWNER_SETUP_PENDING",
+  "status": "S7B5A2_LEDGER_TREE_PRUNING_CODE_CI_PENDING_OWNER_SETUP_REQUIRED",
   "canonical_repository": "manish91082-coder/zero-cost-internet-revenue-automation",
   "canonical_branch": "main",
   "publisher_role": "evidence_publisher",
@@ -240,7 +240,16 @@
       "ledger_data_executed_as_code": false,
       "ledger_content_treated_as_untrusted_data": true,
       "publisher_workflow_source": "TRUSTED_MAIN_ONLY",
-      "status": "IMPLEMENTED_IN_CODE_CI_PASS_NOT_ACTIVATED"
+      "status": "IMPLEMENTED_IN_CODE_CI_PENDING_NOT_ACTIVATED",
+      "ledger_tree_policy": {
+        "branch_creation_from_main_copies_full_tree": true,
+        "first_generation_zero_bootstrap_prunes_non_state_paths": true,
+        "current_ledger_head_must_be_data_only": true,
+        "ledger_ancestor_history_may_contain_main_code": true,
+        "ledger_ancestor_history_must_never_be_checked_out_or_executed": true,
+        "publisher_app_compromise_can_still_corrupt_ledger_branch": true,
+        "main_code_branch_remains_separately_protected": true
+      }
     },
     "current_code_constraint": {
       "github_git_data_store_branch_lock": "evidence-ledger",
@@ -254,7 +263,7 @@
     "decision": "BRANCH_SEPARATED_LEDGER_CODE_PASS_OWNER_SETUP_PENDING"
   },
   "branch_separation_decision": {
-    "status": "S7B5A_CODE_CI_PASS_OWNER_SETUP_PENDING",
+    "status": "S7B5A2_CODE_CI_PENDING_OWNER_SETUP_REQUIRED",
     "code_branch": "main",
     "state_branch": "evidence-ledger",
     "current_state_store_branch": "NOT_CREATED",
@@ -371,9 +380,19 @@
       "current_manifest_generation": 0,
       "current_objects": 0,
       "source_snapshots": 0,
-      "mode": "NEW_EMPTY_DATA_ONLY_BRANCH",
+      "mode": "OWNER_CREATED_BRANCH_FROM_MAIN_THEN_BOOTSTRAP_PRUNES_TO_DATA_ONLY_HEAD",
       "branch_creation": "OWNER_ONLY",
-      "live_migration_performed": false
+      "live_migration_performed": false,
+      "branch_creation_from_main_copies_full_tree": true,
+      "first_bootstrap_commit": "PRUNE_ALL_NON_STATE_PATHS_AND_RETAIN_ONLY_GENERATION_ZERO_MANIFEST",
+      "allowed_generation_zero_head_paths": [
+        "state/manifest.v1.json"
+      ],
+      "known_prunable_state_documentation_paths": [
+        "state/README.md"
+      ],
+      "historical_main_code_ancestor_retained": true,
+      "ledger_history_execution": "NEVER_CHECKOUT_OR_EXECUTE_LEDGER_BRANCH_OR_ANCESTOR_AS_CODE"
     },
     "activation": false,
     "branch_split_code_implemented": true,
@@ -388,14 +407,28 @@
       "Pin state manifest, writer leases, resource key and run-state schema to evidence-ledger.",
       "Keep tasks, source code, trusted workflow and mission code branch on main; mission registry records both branches.",
       "Add explicit generation-zero legacy-manifest bootstrap with strict empty-state checks and parent preservation.",
-      "Add FakeTransport branch, SHA ancestry, schema, bootstrap and LangGraph resume regression tests."
+      "Add FakeTransport branch, SHA ancestry, schema, bootstrap and LangGraph resume regression tests.",
+      "Add complete recursive Git tree inspection with truncated-tree fail-closed behavior and bounded path count.",
+      "Make first generation-zero bootstrap atomically delete inherited non-state files, remove the known state/README.md, and retain only state/manifest.v1.json.",
+      "Reject any pre-existing state objects, evidence objects, unknown state/evidence paths, incomplete tree listing or post-commit tree/fetch-back mismatch.",
+      "Record that the evidence-ledger ancestry may contain main code historically, but no ledger commit or file is ever executed as code."
     ],
     "remaining_owner_actions": [
       "Owner creates evidence-ledger once from the current main head; automation must not create the branch.",
       "Owner configures main and ledger rulesets and confirms publisher App is never a main-branch bypass actor.",
-      "After branch creation, run a read-only exact-head bootstrap preflight and fetch-back the inherited generation-zero manifest.",
-      "Only after separate approval and credential-scope review may the publisher workflow perform its first evidence-ledger write."
-    ]
+      "After branch creation, the first separately approved bootstrap transaction prunes all inherited non-state files from the evidence-ledger HEAD, retains only the generation-zero manifest, and fetches back the exact tree and blob SHA.",
+      "Only after separate approval and credential-scope review may the publisher workflow perform its first normal evidence-ledger write."
+    ],
+    "implementation_status": {
+      "recursive_tree_inspection": "PASS_FAKE_TRANSPORT_CI_PENDING",
+      "truncated_tree_fail_closed": "PASS_FAKE_TRANSPORT_CI_PENDING",
+      "generation_zero_tree_pruning": "PASS_FAKE_TRANSPORT_CI_PENDING",
+      "post_bootstrap_exact_tree_fetchback": "PASS_FAKE_TRANSPORT_CI_PENDING",
+      "live_branch_creation": false,
+      "live_git_data_write": false,
+      "publisher_activation": false
+    },
+    "decision": "BRANCH_SEPARATED_LEDGER_CODE_TREE_PRUNING_CI_PENDING_OWNER_SETUP_REQUIRED"
   },
   "canonical_code_branch": "main",
   "canonical_state_branch": "evidence-ledger",

@@ -36,6 +36,7 @@ class FakeTransport:
         self.blob_sha_override = None
         self.lose_patch_response_before_update = False
         self.lose_patch_response_after_update = False
+        self.tree_truncated = False
 
     def _concurrent_commit(self):
         parent = self.head
@@ -83,6 +84,16 @@ class FakeTransport:
         if method == "GET" and path.startswith("/git/commits/"):
             sha = path.rsplit("/", 1)[-1]
             return self.commits[sha]
+        if method == "GET" and path.startswith("/git/trees/"):
+            parsed = urlsplit(path)
+            tree_sha = parsed.path.rsplit("/", 1)[-1]
+            if tree_sha not in self.trees:
+                raise GitHubAPIError(404, "tree not found")
+            entries = [
+                {"path": item_path, "mode": "100644", "type": "blob", "sha": blob_sha}
+                for item_path, blob_sha in sorted(self.trees[tree_sha].items())
+            ]
+            return {"truncated": self.tree_truncated, "tree": entries}
         if method == "GET" and path.startswith("/contents/"):
             parsed = urlsplit(path)
             file_path = unquote(parsed.path[len("/contents/"):])
@@ -113,7 +124,12 @@ class FakeTransport:
         if method == "POST" and path == "/git/trees":
             tree = dict(self.trees[payload["base_tree"]])
             for entry in payload["tree"]:
-                tree[entry["path"]] = entry["sha"]
+                if entry.get("sha") is None:
+                    if entry["path"] not in tree:
+                        raise GitHubAPIError(422, "cannot delete missing tree path")
+                    tree.pop(entry["path"])
+                else:
+                    tree[entry["path"]] = entry["sha"]
             serialized = json.dumps(tree, sort_keys=True)
             sha = hashlib.sha1(serialized.encode()).hexdigest()
             self.trees[sha] = tree
@@ -319,6 +335,104 @@ class GitHubStateStoreTests(unittest.TestCase):
     def test_main_branch_ref_cannot_be_used_for_state_reads(self):
         with self.assertRaises(PolicyError):
             self.store.read_file("state/manifest.v1.json", ref="main")
+
+    def test_bootstrap_state_tree_prunes_inherited_code_and_fetches_back_data_only_head(self):
+        base = self.store.read_head()
+        manifest = '{"branch":"evidence-ledger","generation":0}'
+        seeded = {
+            "state/manifest.v1.json": manifest,
+            "state/README.md": "# legacy state documentation",
+            ".github/workflows/zcira-readonly-validation.yml": "name: legacy",
+            "src/zcira_control/policy.py": "trusted code",
+            "config/s7b_publisher_policy.v1.json": "{}",
+            "README.md": "legacy repository readme",
+        }
+        for path, content in seeded.items():
+            blob_sha = git_blob_sha(content)
+            self.transport.blobs[blob_sha] = content
+            self.transport.trees["b" * 40][path] = blob_sha
+
+        result = self.store.bootstrap_state_tree(
+            base,
+            {"state/manifest.v1.json": manifest},
+            "test data-only ledger bootstrap",
+        )
+
+        self.assertEqual(self.store.read_head(), result["commit_sha"])
+        self.assertEqual(result["data_only_tree_verified"], True)
+        self.assertEqual(
+            result["deleted_paths"],
+            sorted(set(seeded) - {"state/manifest.v1.json"}),
+        )
+        self.assertEqual(
+            [entry["path"] for entry in self.store.list_tree_entries()],
+            ["state/manifest.v1.json"],
+        )
+        self.assertEqual(
+            self.store.read_file("state/manifest.v1.json", result["commit_sha"]),
+            manifest,
+        )
+
+    def test_bootstrap_state_tree_rejects_existing_content_addressed_state_objects(self):
+        base = self.store.read_head()
+        manifest = '{"branch":"evidence-ledger","generation":0}'
+        object_content = "{}"
+        object_path = "state/objects/" + hashlib.sha256(object_content.encode()).hexdigest() + ".json"
+        for path, content in {
+            "state/manifest.v1.json": manifest,
+            object_path: object_content,
+        }.items():
+            blob_sha = git_blob_sha(content)
+            self.transport.blobs[blob_sha] = content
+            self.transport.trees["b" * 40][path] = blob_sha
+        before_posts = self.transport.blob_posts
+
+        with self.assertRaises(PolicyError):
+            self.store.bootstrap_state_tree(
+                base,
+                {"state/manifest.v1.json": manifest},
+                "must reject non-empty ledger",
+            )
+
+        self.assertEqual(self.store.read_head(), base)
+        self.assertEqual(self.transport.blob_posts, before_posts)
+
+    def test_bootstrap_state_tree_rejects_unknown_state_paths(self):
+        base = self.store.read_head()
+        manifest = '{"branch":"evidence-ledger","generation":0}'
+        for path, content in {
+            "state/manifest.v1.json": manifest,
+            "state/custom.json": "{}",
+        }.items():
+            blob_sha = git_blob_sha(content)
+            self.transport.blobs[blob_sha] = content
+            self.transport.trees["b" * 40][path] = blob_sha
+
+        with self.assertRaises(PolicyError):
+            self.store.bootstrap_state_tree(
+                base,
+                {"state/manifest.v1.json": manifest},
+                "must reject unknown state path",
+            )
+
+        self.assertEqual(self.store.read_head(), base)
+
+    def test_bootstrap_state_tree_fails_closed_on_truncated_tree(self):
+        base = self.store.read_head()
+        manifest = '{"branch":"evidence-ledger","generation":0}'
+        blob_sha = git_blob_sha(manifest)
+        self.transport.blobs[blob_sha] = manifest
+        self.transport.trees["b" * 40]["state/manifest.v1.json"] = blob_sha
+        self.transport.tree_truncated = True
+
+        with self.assertRaises(GitHubAPIError):
+            self.store.bootstrap_state_tree(
+                base,
+                {"state/manifest.v1.json": manifest},
+                "must reject truncated tree",
+            )
+
+        self.assertEqual(self.store.read_head(), base)
 
 
 if __name__ == "__main__":

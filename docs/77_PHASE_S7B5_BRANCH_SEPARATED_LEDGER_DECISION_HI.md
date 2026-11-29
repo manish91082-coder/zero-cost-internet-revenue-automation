@@ -122,3 +122,22 @@ Proceed with S7-B5A branch-aware state-store and schema code plus FakeTransport 
 ## 10. Exact-head policy validation
 
 The design/policy commit `b328b7d84370df1eeb8a476e157ddc82242c1e96` passed read-only GitHub Actions run [45934801142](https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/45934801142), job `140295416686`: **228 passed, 1 expected skip, 9 subtests passed, 0 failures**; 47 hash-locked packages; Python 3.12.3; LangGraph 1.2.22; pip check clean; 3 LangGraph runtime tests passed. The exact commit and three changed artifacts were fetched back with matching Git blob SHAs. This does not validate or enable any live branch/ruleset/App permission.
+
+
+## 11. S7-B5A2 correction — branch creation inherits the main tree
+
+A read-only code-path review identified a gap in the earlier data-only branch bootstrap assumption: creating evidence-ledger from the current main commit copies the complete main tree, including .github/**, src/**, config/**, docs/**, the root README and state/README.md. The previous bootstrap implementation replaced only state/manifest.v1.json; it did not remove those inherited paths. That would leave the ledger HEAD inconsistent with the data-only contract.
+
+Corrected code-only contract:
+- The first generation-zero bootstrap inspects the complete recursive Git tree of the exact evidence-ledger head.
+- truncated=true, missing/unknown completeness, malformed entries, duplicate/non-canonical paths or more than 10,000 tree entries fail closed.
+- It accepts only the legacy generation-zero manifest plus the known state/README.md documentation file in the state namespace. Any pre-existing content-addressed state/evidence object or unknown state/** / evidence/** path blocks bootstrap.
+- One compare-and-swap Git commit replaces the manifest and deletes all inherited non-state files, including .github/**, src/**, config/**, docs/**, root documentation and the known state README.
+- Exact post-commit tree inspection must return only state/manifest.v1.json; the manifest is fetched back byte-for-byte and its Git blob SHA is checked by the existing reader.
+- The bootstrap commit preserves the inherited main commit as its parent. Consequently historical ledger ancestry contains trusted main code, but the current ledger tree is data-only. No ledger branch commit or file may ever be checked out or executed as code.
+- This operation is a future explicit publisher bootstrap, not invoked now. No branch creation, branch write, ruleset, App, credential or deployment is performed.
+
+Residual risk is explicit: GitHub Contents write is repository-wide. A compromised Publisher App could still append a destructive or malformed commit to evidence-ledger; public GitHub Free does not provide the required path-level push rule. Branch separation protects main code/workflows from that App, while append-only commit history, strict schema/hash validation and read-only reconciliation provide detection and recovery, not perfect ledger write isolation.
+
+Official GitHub Git Trees documentation confirms that sha: null deletes an existing path in a tree update, and recursive tree responses expose truncated; incomplete tree listings must not be treated as complete:
+- https://docs.github.com/en/rest/git/trees
