@@ -176,3 +176,15 @@ Exact-head CI for code commit e387a836baa5498dca3df1ff99a9a31a3554c935:
 - Decoded job logs inspected: no broken requirements found.
 
 This is code/test acceptance only. Live repository configuration remains BLOCKED_OWNER_SETUP.
+
+
+## 11. Exact-head validation after the evaluator policy metadata update
+
+- Policy/continuity commit: 3e4482eb319a852c766f193d527b2045f2d74a87.
+- GitHub Actions run: 46348928519 / run #101 / job 141617702707: **SUCCESS**.
+- Exact run head: 3e4482eb319a852c766f193d527b2045f2d74a87.
+- Result: **264 passed, 1 expected skip, 11 subtests passed, 0 failures**.
+- Python 3.12.3; LangGraph 1.2.22; 47 hash-locked packages; pip check clean; 3 real LangGraph integration tests passed.
+- Decoded job logs inspected.
+- This validates the updated S7-B5 policy metadata and the complete repository test suite. It does not alter the live owner-setup blocker or authorize a ledger bootstrap.
+- Workflow URL: https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46348928519
