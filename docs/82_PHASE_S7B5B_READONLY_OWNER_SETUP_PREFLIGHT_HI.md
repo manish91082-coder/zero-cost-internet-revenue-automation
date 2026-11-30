@@ -149,3 +149,30 @@ No commercial gate is promoted. No product build, listing, submission, outreach,
 - Full suite: **251 passed, 1 expected skip, 11 subtests passed; 0 failures**.
 - This validates the updated publisher policy, read-only preflight record, continuity checkpoint and repository test suite. It does not configure or validate live branch rulesets, GitHub Apps, secrets, a ledger branch, a schedule trigger, Cloudflare or any deployment.
 - Workflow URL: https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46348208807
+
+
+## 10. S7-B5B deterministic read-only preflight evaluator
+
+A pure Python evaluator was added in src/zcira_control/repository_preflight.py, with 13 new regression tests in tests/test_repository_preflight.py.
+
+It consumes a normalized metadata snapshot only. It does not call GitHub or mutate anything. It verifies:
+- Exact public repository identity and default branch.
+- Exact two-branch inventory (main and evidence-ledger) and valid commit SHAs.
+- Five required active rulesets, exact target/rule sets and exact bypass actor roles.
+- Publisher App permission scope and explicit no-main-bypass rule.
+- Dispatcher App Actions-only scope and no repository-content write.
+- Exact, unexpired owner approval bound to the current main SHA.
+
+The evaluator rejects secret/token/private-key material in snapshots. Missing or unclassified branches/rulesets, inactive rulesets, unexpected bypass actors, excess App permissions, wrong repository, stale/naive approval expiry and main-SHA mismatch fail closed.
+
+A valid owner approval does not execute the bootstrap. It only changes the result to READY_FOR_SEPARATE_BOOTSTRAP_REVIEW. The evaluator always returns repository_write_authorized=false, bootstrap_executed=false and live_mutation_performed=false.
+
+The current live repository observations are represented by a synthetic fixture in the tests and correctly produce BLOCKED. This is not a live API collector or live ruleset verification.
+
+Exact-head CI for code commit e387a836baa5498dca3df1ff99a9a31a3554c935:
+- Run 46348768796 / run #100 / job 141617195624: SUCCESS.
+- 264 passed, 1 expected skip, 11 subtests passed, 0 failures.
+- Python 3.12.3; LangGraph 1.2.22; 47 hash-locked packages; pip check clean; 3 real LangGraph integration tests passed.
+- Decoded job logs inspected: no broken requirements found.
+
+This is code/test acceptance only. Live repository configuration remains BLOCKED_OWNER_SETUP.

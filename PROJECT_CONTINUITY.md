@@ -1189,3 +1189,16 @@ The Phase 24 work items in this section were completed in Phase 24 Batches 1–4
 - Runtime research agents 0; scheduled swarm runs 0; live source requests 0; live Git Data writes 0; deployments 0; spend ₹0; verified settled revenue ₹0.
 - Next: exact owner-controlled S7-B5B setup approval and read-only verification. Do not proceed to S8 deployment or S9 unattended pilot before the owner setup, no-cost eligibility and acceptance gates pass.
 
+
+
+## 68. S7-B5B pure read-only repository preflight evaluator (2026-11-30)
+
+- Added src/zcira_control/repository_preflight.py and tests/test_repository_preflight.py in code commit e387a836baa5498dca3df1ff99a9a31a3554c935.
+- The evaluator accepts only normalized read-only metadata; it has no network client and cannot mutate GitHub. It rejects secret/token/private-key fields, validates exact repository identity, branch inventory, five required rulesets and bypass actors, Publisher/Dispatcher App permission boundaries and exact unexpired approval tied to the current main SHA.
+- A valid approval only produces READY_FOR_SEPARATE_BOOTSTRAP_REVIEW. The evaluator always returns repository_write_authorized=false, bootstrap_executed=false and live_mutation_performed=false.
+- 13 new tests passed. Synthetic fixture reflecting current observed state (main only, no rulesets, no Apps) correctly returns BLOCKED. This is not live API collection or live security verification.
+- Exact-head GitHub Actions run 46348768796 / run #100 / job 141617195624: SUCCESS on e387a836baa5498dca3df1ff99a9a31a3554c935; 264 passed, 1 expected skip, 11 subtests, 0 failures; Python 3.12.3; LangGraph 1.2.22; 47 hash-locked packages; pip check clean; 3 real LangGraph integration tests passed. Decoded job logs inspected.
+- S7-B5B remains BLOCKED_OWNER_SETUP: main protected=false, rulesets zero, evidence-ledger absent. The evaluator improves future preflight but does not create or configure repository security.
+- No live API writes, branch/ruleset/App/secret changes, Cloudflare deployment, scheduler activation or source requests. Runtime agents 0; scheduled swarm runs 0; spend ₹0; verified settled revenue ₹0.
+- Next: exact owner-controlled setup approval, fresh read-only settings verification, then separately approved empty-ledger bootstrap. S8/S9 remain gated.
+

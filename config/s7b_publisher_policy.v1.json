@@ -74,18 +74,18 @@
   },
   "acceptance": {
     "unit_tests_added": 6,
-    "expected_full_suite_total": 251,
+    "expected_full_suite_total": 264,
     "previous_verified_baseline": "248_PASSED_1_EXPECTED_SKIP_11_SUBTESTS",
-    "current_ci_status": "PASS_FULL_SUITE_EXACT_HEAD_9D174",
+    "current_ci_status": "PASS_FULL_SUITE_EXACT_HEAD_E387A83",
     "fetchback_verification_required": true,
-    "expected_passed": 251,
+    "expected_passed": 264,
     "expected_skipped": 1,
     "last_observed_run": {
-      "run_id": 46219565939,
-      "job_id": 141211045261,
-      "head_sha": "9d174cdf1bb82effe172293f9fa4849acd4a7136",
+      "run_id": 46348768796,
+      "job_id": 141617195624,
+      "head_sha": "e387a836baa5498dca3df1ff99a9a31a3554c935",
       "conclusion": "success",
-      "passed": 251,
+      "passed": 264,
       "failed": 0,
       "skipped": 1,
       "subtests_passed": 11,
@@ -94,13 +94,13 @@
       "langgraph_runtime_tests": 3,
       "runner": "ubuntu-24.04",
       "python": "3.12.3",
-      "url": "https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46219565939"
+      "url": "https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46348768796"
     },
-    "verified_run_id": 46219565939,
-    "verified_head_sha": "9d174cdf1bb82effe172293f9fa4849acd4a7136",
+    "verified_run_id": 46348768796,
+    "verified_head_sha": "e387a836baa5498dca3df1ff99a9a31a3554c935",
     "verified_result": {
       "conclusion": "success",
-      "passed": 251,
+      "passed": 264,
       "failed": 0,
       "skipped": 1,
       "subtests_passed": 11,
@@ -137,7 +137,7 @@
       "production_evidence_publication": "NOT_PERFORMED",
       "commit_sha_ancestry": "PASS_FAKE_TRANSPORT_ONLY"
     },
-    "unit_tests_added_since_s7b5": 20
+    "unit_tests_added_since_s7b5": 33
   },
   "approval_gates": {
     "repository_only_engineering": "ALLOWED",
@@ -452,7 +452,7 @@
       "live_branch_creation": false,
       "live_git_data_write": false,
       "publisher_activation": false,
-      "exact_head_ci": "PASS_251_PASSED_1_EXPECTED_SKIP_11_SUBTESTS"
+      "exact_head_ci": "PASS_264_PASSED_1_EXPECTED_SKIP_11_SUBTESTS"
     },
     "decision": "BLOCKED_OWNER_SETUP_MAIN_UNPROTECTED_RULESETS_ZERO_LEDGER_BRANCH_ABSENT"
   },
@@ -506,7 +506,20 @@
       "Configure ledger update and separate immutability rulesets",
       "Install separately scoped Publisher and Dispatcher Apps only after exact approval",
       "Approve and run generation-zero tree-pruning bootstrap separately"
-    ]
+    ],
+    "evaluator": {
+      "status": "CODE_CI_PASS_SYNTHETIC_SNAPSHOT_ONLY",
+      "module": "src/zcira_control/repository_preflight.py",
+      "tests": "tests/test_repository_preflight.py",
+      "test_methods": 13,
+      "normalized_snapshot_only": true,
+      "live_api_collector": false,
+      "live_api_calls": false,
+      "live_mutation": false,
+      "secret_material_rejected": true,
+      "owner_approval_never_executes_bootstrap": true,
+      "ready_state_with_valid_approval": "READY_FOR_SEPARATE_BOOTSTRAP_REVIEW"
+    }
   },
   "scheduler_implementation_gap": {
     "status": "DESIGN_ONLY_NO_SCHEDULE_WORKFLOW_NO_CLOUDFLARE_DEPLOYMENT",
