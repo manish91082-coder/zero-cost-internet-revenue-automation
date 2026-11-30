@@ -1177,3 +1177,15 @@ The Phase 24 work items in this section were completed in Phase 24 Batches 1–4
 - Runtime agents 0; scheduled swarm runs 0; live source requests 0; live Git Data writes 0; Cloudflare deployments 0; spend ₹0; verified settled revenue ₹0. S6-B2 HOLD, S7 live publisher HOLD, S8 undeployed, S9 not started.
 - Next: wait for exact owner-controlled S7-B5B setup approval; verify settings by fresh read-only fetch; only then separately approve the empty-ledger bootstrap. Do not activate schedulers or cloud services before their no-cost and acceptance gates.
 
+
+
+## 67. S7-B5B preflight exact-head CI validation (2026-11-30)
+
+- Commit 9e1edf957a1249caf5f663a3dc853ea0cc29cee5 added docs/82, the read-only owner preflight block in config/s7b_publisher_policy.v1.json and this continuity section.
+- Exact-head GitHub Actions run 46348208807 / run #99 / job 141615419803: SUCCESS on 9e1edf957a1249caf5f663a3dc853ea0cc29cee5.
+- Runner ubuntu-24.04; Python 3.12.3; LangGraph 1.2.22; 47 hash-locked packages; pip check clean; real LangGraph integration 3 passed; full suite 251 passed, 1 expected skip, 11 subtests passed; 0 failures.
+- Decoded job logs were inspected. This is repository-only policy/test validation. It does not mean live branch protection, rulesets, Apps, ledger bootstrap, scheduler or Cloudflare is active.
+- Latest main at this checkpoint is the preflight commit; main remains protected=false, rulesets remain empty, evidence-ledger remains absent. No live repository settings or external services changed.
+- Runtime research agents 0; scheduled swarm runs 0; live source requests 0; live Git Data writes 0; deployments 0; spend ₹0; verified settled revenue ₹0.
+- Next: exact owner-controlled S7-B5B setup approval and read-only verification. Do not proceed to S8 deployment or S9 unattended pilot before the owner setup, no-cost eligibility and acceptance gates pass.
+

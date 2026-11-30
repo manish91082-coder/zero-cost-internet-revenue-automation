@@ -136,3 +136,16 @@ Actual status:
 **S7-B5B read-only preflight is complete but blocked by owner setup.** No live branch/ruleset/App/secret changes are authorized or performed. Continue with the owner-controlled setup gate only when exact approval is supplied. After the real settings are independently fetched and verified, proceed to the separately approved generation-zero ledger bootstrap. S8 scheduler workflow and Cloudflare deployment remain later gates; S9 unattended pilot has not started.
 
 No commercial gate is promoted. No product build, listing, submission, outreach, account creation, KYC, terms acceptance, billing, deployment or spend occurred.
+
+
+## 9. Exact-head validation after the S7-B5B preflight commit
+
+- Preflight commit: 9e1edf957a1249caf5f663a3dc853ea0cc29cee5.
+- GitHub Actions run: 46348208807 / run #99 / job 141615419803: **SUCCESS**.
+- Exact run head: 9e1edf957a1249caf5f663a3dc853ea0cc29cee5.
+- Runner: ubuntu-24.04; Python 3.12.3; LangGraph 1.2.22; 47 SHA-256-locked packages.
+- pip check: No broken requirements found.
+- Real LangGraph runtime integration: 3 passed.
+- Full suite: **251 passed, 1 expected skip, 11 subtests passed; 0 failures**.
+- This validates the updated publisher policy, read-only preflight record, continuity checkpoint and repository test suite. It does not configure or validate live branch rulesets, GitHub Apps, secrets, a ledger branch, a schedule trigger, Cloudflare or any deployment.
+- Workflow URL: https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46348208807
