@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project_id": "ZCIRA-2026-11-13",
-  "status": "S7B5A2_LEDGER_TREE_PRUNING_CODE_CI_PASS_OWNER_SETUP_PENDING",
+  "status": "S7B5B_READ_ONLY_PREFLIGHT_BLOCKED_OWNER_SETUP",
   "canonical_repository": "manish91082-coder/zero-cost-internet-revenue-automation",
   "canonical_branch": "main",
   "publisher_role": "evidence_publisher",
@@ -76,14 +76,14 @@
     "unit_tests_added": 6,
     "expected_full_suite_total": 251,
     "previous_verified_baseline": "248_PASSED_1_EXPECTED_SKIP_11_SUBTESTS",
-    "current_ci_status": "PASS_FULL_SUITE_EXACT_HEAD_867F190",
+    "current_ci_status": "PASS_FULL_SUITE_EXACT_HEAD_9D174",
     "fetchback_verification_required": true,
     "expected_passed": 251,
     "expected_skipped": 1,
     "last_observed_run": {
-      "run_id": 46219206977,
-      "job_id": 141209965549,
-      "head_sha": "867f190f709fb00a252ec24a55fc03482f20f0b7",
+      "run_id": 46219565939,
+      "job_id": 141211045261,
+      "head_sha": "9d174cdf1bb82effe172293f9fa4849acd4a7136",
       "conclusion": "success",
       "passed": 251,
       "failed": 0,
@@ -94,10 +94,10 @@
       "langgraph_runtime_tests": 3,
       "runner": "ubuntu-24.04",
       "python": "3.12.3",
-      "url": "https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46219206977"
+      "url": "https://github.com/manish91082-coder/zero-cost-internet-revenue-automation/actions/runs/46219565939"
     },
-    "verified_run_id": 46219206977,
-    "verified_head_sha": "867f190f709fb00a252ec24a55fc03482f20f0b7",
+    "verified_run_id": 46219565939,
+    "verified_head_sha": "9d174cdf1bb82effe172293f9fa4849acd4a7136",
     "verified_result": {
       "conclusion": "success",
       "passed": 251,
@@ -288,7 +288,7 @@
     ]
   },
   "branch_separation_decision": {
-    "status": "S7B5A2_CODE_CI_PASS_OWNER_SETUP_PENDING",
+    "status": "S7B5B_READ_ONLY_PREFLIGHT_BLOCKED_OWNER_SETUP",
     "code_branch": "main",
     "state_branch": "evidence-ledger",
     "current_state_store_branch": "NOT_CREATED",
@@ -454,7 +454,7 @@
       "publisher_activation": false,
       "exact_head_ci": "PASS_251_PASSED_1_EXPECTED_SKIP_11_SUBTESTS"
     },
-    "decision": "BRANCH_SEPARATED_LEDGER_CODE_TREE_PRUNING_CI_PASS_OWNER_SETUP_PENDING"
+    "decision": "BLOCKED_OWNER_SETUP_MAIN_UNPROTECTED_RULESETS_ZERO_LEDGER_BRANCH_ABSENT"
   },
   "canonical_code_branch": "main",
   "canonical_state_branch": "evidence-ledger",
@@ -473,5 +473,60 @@
     "live_branch_creation": false,
     "live_git_data_write": false,
     "publisher_activation": false
+  },
+  "read_only_owner_setup_preflight": {
+    "captured_date": "2026-11-30",
+    "status": "BLOCKED_OWNER_SETUP",
+    "repository": {
+      "full_name": "manish91082-coder/zero-cost-internet-revenue-automation",
+      "visibility": "public",
+      "default_branch": "main",
+      "archived": false,
+      "observed_main_head": "ef332afc3d7c12b506be5c814850a8868d70d5db",
+      "observed_main_tree": "b81824cff9de9b17b581baa86e079b04394ce2e0"
+    },
+    "observed_branches": [
+      {
+        "name": "main",
+        "protected": false,
+        "sha": "ef332afc3d7c12b506be5c814850a8868d70d5db"
+      }
+    ],
+    "rulesets": [],
+    "evidence_ledger_branch_exists": false,
+    "branch_protection_detail": "403_RESOURCE_NOT_ACCESSIBLE_BY_INTEGRATION",
+    "live_mutation_performed": false,
+    "owner_approval_for_live_setup": "NOT_PROVIDED_IN_THIS_RUN",
+    "scheduled_swarm_runs": 0,
+    "github_schedule_trigger_present": false,
+    "cloudflare_deployed": false,
+    "required_owner_actions": [
+      "Create evidence-ledger from the verified main head",
+      "Configure and verify main owner/admin ruleset with no publisher bypass",
+      "Configure ledger update and separate immutability rulesets",
+      "Install separately scoped Publisher and Dispatcher Apps only after exact approval",
+      "Approve and run generation-zero tree-pruning bootstrap separately"
+    ]
+  },
+  "scheduler_implementation_gap": {
+    "status": "DESIGN_ONLY_NO_SCHEDULE_WORKFLOW_NO_CLOUDFLARE_DEPLOYMENT",
+    "current_workflows": [
+      ".github/workflows/zcira-readonly-validation.yml"
+    ],
+    "current_validation_workflow_triggers": [
+      "push:main",
+      "workflow_dispatch"
+    ],
+    "github_schedule_trigger_present": false,
+    "github_schedule_candidate_utc": "7,22,37,52 * * * *",
+    "cloudflare_cron_candidate_utc": "*/5 * * * *",
+    "candidate_only_not_activated": true,
+    "independent_scheduler_triggers": true,
+    "independent_compute_providers": false,
+    "shared_executor": "GitHub Actions standard public runners",
+    "no_verified_free_compute_fallback": true,
+    "failure_state": "DEGRADED_NO_FREE_COMPUTE",
+    "paid_fallback_allowed": false,
+    "spend_cap_inr": 0
   }
 }
